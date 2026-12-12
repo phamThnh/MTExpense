@@ -1,0 +1,4 @@
+package com.example.mtexpense.ui.auth;
+
+public class LoginActivity {
+}
