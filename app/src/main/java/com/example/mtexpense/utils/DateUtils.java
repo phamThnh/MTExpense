@@ -17,6 +17,11 @@ public class DateUtils {
         StringBuilder sb = new StringBuilder();
         return sb.append(part[2]).append("/").append(part[1]).append("/").append(part[0]).toString();
     }
+    //Chuyển chuỗi ngày từ DB (yyyy-MM-dd) ngược lại thành LocalDate
+    public static LocalDate parseDateFromDb(String dbDate) {
+        if(dbDate == null || dbDate.trim().isEmpty()) throw new RuntimeException("Ngày không hợp lệ");
+        return LocalDate.parse(dbDate, dateTimeFormatter);
+    }
 
     //Chuyển đối tượng LocalDate sang chuỗi chuẩn DB (yyyy-MM-dd).
     public static String formatDateForDb(LocalDate date) {
@@ -35,16 +40,18 @@ public class DateUtils {
     }
 
     //Trả về mảng 2 chuỗi ngày (ngày đầu tuần và ngày cuối tuần) để phục vụ thống kê tuần.
-    public static String[] getStartAndEndOfWeek(LocalDate date) {
+    public static LocalDate[] getStartAndEndOfWeek(LocalDate date) {
         if(date == null) throw new RuntimeException("Ngày không hợp lệ");
         LocalDate start = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate end = date.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
-        return new String[] {start.format(dateTimeFormatter), end.format(dateTimeFormatter)};
+        return new LocalDate[] {start, end};
     }
 
     //Trả về ngày đầu tháng và cuối tháng để phục vụ thống kê tháng.
-    public static int[] getStartAndEndOfMonth(int month, int year) {
-        return new int[] {1, maxOfMonth(month,year)};
+    public static LocalDate[] getStartAndEndOfMonth(int month, int year) {
+        LocalDate start = LocalDate.of(year,month,1);
+        LocalDate end = LocalDate.of(year,month,maxOfMonth(month,year));
+        return new LocalDate[] {start,end};
     }
 
     //hàm kiểm tra năm nhuận

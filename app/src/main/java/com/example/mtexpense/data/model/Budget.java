@@ -1,4 +1,4 @@
 package com.example.mtexpense.data.model;
 
-public class Budget {
+public record Budget(int budgetId, int userId, String monthYear, double limitAmount) {
 }

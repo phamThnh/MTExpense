@@ -1,4 +1,15 @@
 package com.example.mtexpense.data.model;
 
-public class Category {
+import androidx.annotation.NonNull;
+
+public record Category(int catagoryId, String name, Type type, String iconName ) {
+    enum Type {
+        INCOME, EXPENSE
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return name;
+    }
 }
