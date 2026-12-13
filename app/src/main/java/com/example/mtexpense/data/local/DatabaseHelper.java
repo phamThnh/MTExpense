@@ -40,7 +40,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     username TEXT NOT NULL,
                     email TEXT NOT NULL UNIQUE,
                     passwordHash TEXT NOT NULL,
-                    createdAt TEXT NOT NULL
+                    createAt TEXT NOT NULL
                 );
                 """;
 

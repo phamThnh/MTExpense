@@ -3,7 +3,7 @@ package com.example.mtexpense.data.model;
 import androidx.annotation.NonNull;
 
 public record Category(int catagoryId, String name, Type type, String iconName ) {
-    enum Type {
+    public enum Type {
         INCOME, EXPENSE
     }
 

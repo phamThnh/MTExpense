@@ -2,12 +2,14 @@ package com.example.mtexpense.utils;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 
 /// Định dạng và tính toán ngày/tuần/tháng
 public class DateUtils {
-    private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
     private static final DateTimeFormatter monthYear = DateTimeFormatter.ofPattern("yyyy-MM");
      //Chuyển chuỗi ngày từ DB (yyyy-MM-dd) sang định dạng hiển thị (dd/MM/yyyy).
     public static String formatDateForDisplay(String dbDate) {
@@ -20,19 +22,23 @@ public class DateUtils {
     //Chuyển chuỗi ngày từ DB (yyyy-MM-dd) ngược lại thành LocalDate
     public static LocalDate parseDateFromDb(String dbDate) {
         if(dbDate == null || dbDate.trim().isEmpty()) throw new RuntimeException("Ngày không hợp lệ");
-        return LocalDate.parse(dbDate, dateTimeFormatter);
+        return LocalDate.parse(dbDate, dateFormatter);
     }
 
     //Chuyển đối tượng LocalDate sang chuỗi chuẩn DB (yyyy-MM-dd).
     public static String formatDateForDb(LocalDate date) {
         if(date == null) throw new RuntimeException("Ngày không hợp lệ");
 
-        return date.format(dateTimeFormatter);
+        return date.format(dateFormatter);
     }
 
+    public static String formatDateTimeForDB(LocalDateTime date) {
+        if(date == null) throw new RuntimeException("Ngày không hợp lệ");
+        return date.format(dateTimeFormatter);
+    }
     //Lấy ngày hiện tại theo chuẩn yyyy-MM-dd.
     public static String getCurrentDateForDb() {
-        return LocalDate.now().format(dateTimeFormatter);
+        return LocalDate.now().format(dateFormatter);
     }
     //Lấy tháng và năm hiện tại (yyyy-MM) để truy vấn ngân sách.
     public static String getCurrentMonthYear() {
