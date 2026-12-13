@@ -11,7 +11,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     ///áp dụng singleton
     private static volatile DatabaseHelper instance;
 
-    public DatabaseHelper(Context context) {
+    private DatabaseHelper(Context context) {
         super(context,DATABASE_NAME,null, DATABASE_VERSION);
     }
 

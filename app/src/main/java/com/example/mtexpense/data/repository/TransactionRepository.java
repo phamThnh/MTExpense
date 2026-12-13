@@ -26,13 +26,13 @@ public class TransactionRepository {
     public long insertTransaction(Transaction transaction) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put("userId", transaction.userId());
-        values.put("categoryId", transaction.categoryId());
-        values.put("amount", transaction.amount());
-        values.put("note", transaction.note());
+        values.put("userId", transaction.getUserId());
+        values.put("categoryId", transaction.getCategoryId());
+        values.put("amount", transaction.getAmount());
+        values.put("note", transaction.getNote());
 
-        LocalDate date = (transaction.transactionDate() != null)
-                ? transaction.transactionDate()
+        LocalDate date = (transaction.getTransactionDate() != null)
+                ? transaction.getTransactionDate()
                 : LocalDate.now();
         values.put("transactionDate", DateUtils.formatDateForDb(date));
 
@@ -44,16 +44,16 @@ public class TransactionRepository {
     public int updateTransaction(Transaction transaction) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put("amount",transaction.amount());
-        values.put("note", transaction.note());
-        LocalDate date = (transaction.transactionDate() != null)
-                ? transaction.transactionDate()
+        values.put("amount",transaction.getAmount());
+        values.put("note", transaction.getNote());
+        LocalDate date = (transaction.getTransactionDate() != null)
+                ? transaction.getTransactionDate()
                 : LocalDate.now();
         values.put("transactionDate", DateUtils.formatDateForDb(date));
-        values.put("categoryId", transaction.categoryId());
+        values.put("categoryId", transaction.getCategoryId());
 
         String where = "transactionId = ?";
-        String[] whereArg = {String.valueOf(transaction.transactionId())};
+        String[] whereArg = {String.valueOf(transaction.getTransactionId())};
 
         return db.update("transactions",values,where,whereArg);
     }

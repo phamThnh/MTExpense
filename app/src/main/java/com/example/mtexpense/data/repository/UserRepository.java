@@ -26,9 +26,9 @@ public class UserRepository {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues values = new ContentValues();
 
-        values.put("username", user.username());
-        values.put("email",user.email());
-        values.put("passwordHash",user.passwordHash());
+        values.put("username", user.getUsername());
+        values.put("email",user.getEmail());
+        values.put("passwordHash",user.getPasswordHash());
         values.put("createAt", DateUtils.formatDateTimeForDB(LocalDateTime.now()));
 
         return db.insert("users",null,values);

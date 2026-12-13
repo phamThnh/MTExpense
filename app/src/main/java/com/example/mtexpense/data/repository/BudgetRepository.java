@@ -20,9 +20,9 @@ public class BudgetRepository {
     public boolean setOrUpdateBudget(Budget budget) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put("userId",String.valueOf(budget.userId()));
-        values.put("monthYear",budget.monthYear());
-        values.put("limitAmount",budget.limitAmount());
+        values.put("userId",String.valueOf(budget.getUserId()));
+        values.put("monthYear",budget.getMonthYear());
+        values.put("limitAmount",budget.getLimitAmount());
 
         return db.insertWithOnConflict(
                 "budgets",
