@@ -157,18 +157,21 @@ public class TransactionRepository {
     public double getTotalAmountByTypeAndRange(int userId, String type, LocalDate startDate, LocalDate endDate) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         String sql = """
-                SELECT SUM(amount) FROM transactions t
-                INNER JOIN categories c ON t.categoryId = c.categoryId
-                WHERE userId = ?
-                AND c.type = ?
-                AND transactionDate BETWEEN ? AND ?
-                """;
+            SELECT COALESCE(SUM(t.amount), 0) FROM transactions t
+            INNER JOIN categories c ON t.categoryId = c.categoryId
+            WHERE t.userId = ?
+            AND c.type = ?
+            AND t.transactionDate BETWEEN ? AND ?
+            """;
 
-        String[] args = {String.valueOf(userId),type,
+        String[] args = {
+                String.valueOf(userId),
+                type,
                 DateUtils.formatDateForDb(startDate),
-                DateUtils.formatDateForDb(endDate)};
-        try(Cursor cursor = db.rawQuery(sql,args)) {
-            if(cursor.moveToFirst()) return cursor.getDouble(0);
+                DateUtils.formatDateForDb(endDate)
+        };
+        try (Cursor cursor = db.rawQuery(sql, args)) {
+            if (cursor.moveToFirst()) return cursor.getDouble(0);
         }
         return 0.0;
     }

@@ -20,7 +20,7 @@ public class BudgetRepository {
     public boolean setOrUpdateBudget(Budget budget) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put("userId",String.valueOf(budget.getUserId()));
+        values.put("userId",budget.getUserId());
         values.put("monthYear",budget.getMonthYear());
         values.put("limitAmount",budget.getLimitAmount());
 

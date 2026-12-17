@@ -1,4 +1,6 @@
 package com.example.mtexpense.ui.statistics;
 
-public class StatisticsFragment {
+import androidx.fragment.app.Fragment;
+
+public class StatisticsFragment extends Fragment {
 }
