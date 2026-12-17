@@ -3,9 +3,10 @@ package com.example.mtexpense.utils;
 //Kiểm tra dữ liệu đầu vào
 public class ValidationUtils {
    //Kiểm tra định dạng email hợp lệ.
-    public static boolean isValidEmail(String email) {
-        return email.matches("^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\\.)+[A-Za-z]{2,}$\n");
-    }
+   public static boolean isValidEmail(String email) {
+       if (email == null) return false;
+       return android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches();
+   }
     //Kiểm tra độ dài mật khẩu (tối thiểu 6 ký tự).
     public static boolean isValidPassword(String password) {
         if(password == null || password.trim().isEmpty()) return false;

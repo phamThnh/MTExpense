@@ -26,6 +26,7 @@ public class AuthViewModel extends AndroidViewModel {
     private final UserRepository userRepository;
     private final SessionManager sessionManager;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
     public AuthViewModel(@NonNull Application application) {
         super(application);
         this.userRepository = new UserRepository(application);
@@ -43,34 +44,74 @@ public class AuthViewModel extends AndroidViewModel {
     public LiveData<String> getErrorMessage() {
         return errorMessage;
     }
-    public void login(String email, String password) {
-        String cleanEmail = (email != null) ?email.trim() : "";
 
-        if(!ValidationUtils.isValidEmail(email)) {
+    public void login(String email, String password) {
+        String cleanEmail = (email != null) ? email.trim() : "";
+
+        if (!ValidationUtils.isValidEmail(cleanEmail)) {
             errorMessage.setValue("Email không hợp lệ");
             return;
         }
-        if(!ValidationUtils.isValidPassword(password)) {
+        if (!ValidationUtils.isValidPassword(password)) {
             errorMessage.setValue("Mật khẩu không hợp lệ");
             return;
         }
-        //băm mk
+
+        // băm mật khẩu
         String passwordHash = hashPassword(password);
-        executor.submit(() -> {
-            User user = userRepository.loginUser(email,passwordHash);
-            if(user != null) {
-                //lưu phiên đăng nhập
+        executor.execute(() -> {
+            User user = userRepository.loginUser(cleanEmail, passwordHash);
+            if (user != null) {
+                // lưu phiên đăng nhập
                 sessionManager.saveUserSession(user.getUserId(), user.getUsername());
-                //cập nhật biến loginSuccess
+                // cập nhật biến loginSuccess
                 loginSuccess.postValue(true);
-            }
-            else {
-                //cập nhật biến errorMessage
-                errorMessage.setValue("Email hoặc mật khẩu không chính xác");
+            } else {
+                // dùng postValue() vì đang ở luồng nền
+                errorMessage.postValue("Email hoặc mật khẩu không chính xác");
             }
         });
-
     }
+
+    public void register(String username, String email, String password, String confirmPassword) {
+        String cleanUsername = (username != null) ? username.trim() : "";
+        String cleanEmail = (email != null) ? email.trim() : "";
+
+        // kiểm tra dữ liệu đầu vào
+        if (cleanUsername.isEmpty()) {
+            errorMessage.setValue("Username không hợp lệ");
+            return;
+        }
+        if (!ValidationUtils.isValidEmail(cleanEmail)) {
+            errorMessage.setValue("Email sai: [" + cleanEmail + "] (len=" + cleanEmail.length() + ")");
+            return;
+        }
+        if (!ValidationUtils.isValidPassword(password)) {
+            errorMessage.setValue("Mật khẩu phải ít nhất 8 kí tự, ít nhất 1 kí tự thường, ít nhất 1 kí tự hoa, ít nhất 1 kí tự đặc biệt, ít nhất 1 kí tự số");
+            return;
+        }
+        if (!password.equals(confirmPassword)) {
+            errorMessage.setValue("Mật khẩu xác nhận không chính xác");
+            return;
+        }
+
+        String passwordHash = hashPassword(password);
+        executor.execute(() -> {
+            if (userRepository.isEmailExists(cleanEmail)) {
+                errorMessage.postValue("Email đã tồn tại");
+                return;
+            }
+            User user = new User();
+            user.setUsername(cleanUsername);
+            user.setEmail(cleanEmail);
+            user.setPasswordHash(passwordHash);
+            // Bổ sung user.setCreatedAt(LocalDateTime.now()) đúng kiểu dữ liệu khai báo trong User.java nếu có
+            userRepository.registerUser(user);
+            // cập nhật registerSuccess
+            registerSuccess.postValue(true);
+        });
+    }
+
     private String hashPassword(String password) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -80,7 +121,7 @@ public class AuthViewModel extends AndroidViewModel {
                 hexString.append(String.format("%02x", b));
             }
             return hexString.toString();
-        }catch (NoSuchAlgorithmException e) {
+        } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("Không hỗ trợ thuật toán SHA-256", e);
         }
     }
@@ -90,42 +131,4 @@ public class AuthViewModel extends AndroidViewModel {
         super.onCleared();
         executor.shutdown();
     }
-    // Kiểm tra hợp lệ, kiểm tra trùng email,
-    // gán LocalDateTime.now() cho createdAt và
-    // gọi UserRepository.registerUser().
-    public void register(String username, String email, String password, String confirmPassword) {
-        //kiểm tra dữ liệu đầu vào
-        if(username == null || username.trim().isEmpty()) {
-            errorMessage.setValue("Username không hợp lệ");
-            return;
-        }
-        String cleanEmail = (email != null) ?email.trim() : "";
-        if(!ValidationUtils.isValidEmail(email)) {
-            errorMessage.setValue("Email không hợp lệ");
-            return;
-        }
-        if(!ValidationUtils.isValidPassword(password)) {
-            errorMessage.setValue("Mật khẩu phải ít nhất 8 kí tự, ít nhất 1 kí tự thường, ít nhất 1 kí tự hoa, ít nhất 1 kí tự đặc biệt, ít nhất 1 kí tự số");
-            return;
-        }
-        if(!ValidationUtils.isValidPassword(confirmPassword) || !confirmPassword.equals(password)) {
-            errorMessage.setValue("Mật khẩu xác nhận không chính xác");
-            return;
-        }
-        if(userRepository.isEmailExists(email)) {
-            errorMessage.setValue("Email đã tồn tại");
-            return;
-        }
-        String passwordHash = hashPassword(password);
-        executor.execute(() -> {
-            User user = new User();
-            user.setUsername(username);
-            user.setEmail(email);
-            user.setPasswordHash(passwordHash);
-            userRepository.registerUser(user);
-            //cập nhật registerSuccess
-            registerSuccess.postValue(true);
-        });
-    }
-
 }
